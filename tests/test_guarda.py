@@ -16,7 +16,8 @@ def decidir(cmd, tool="Bash", env=None, cwd=None):
         dados["cwd"] = cwd
     entrada = json.dumps(dados)
     r = subprocess.run([sys.executable, "-I", GUARDA], input=entrada, capture_output=True, text=True,
-                       env={**os.environ, **(env or {})}, timeout=10)
+                       env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_STACK_REDE"}, **(env or {})},
+                       timeout=10)
     assert r.returncode == 0, r.stderr
     if not r.stdout.strip():
         return None
