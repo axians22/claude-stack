@@ -16,6 +16,8 @@ Use o design doc mais recente em `docs/claude-stack/` ou o plano que o usuário 
    - Arquitetura e limites entre módulos (desenhe em ASCII).
    - Fluxo de dados e estados (diagrama de estados quando houver).
    - Casos de borda e erros: entrada vazia, duplicada, concorrente, rede ou disco falhando, timeouts.
+   - Listas: toda lista tem paginação no servidor (página e tamanho na API, total na resposta) e o
+     controle de paginação da tela. Limite fixo ("os 30 últimos") ou "mostrar mais" só no cliente não servem.
    - Segurança: entrada não confiável, autenticação, segredos, dados pessoais, permissões.
    - Testes: matriz do que testar (unidade, integração, ponta a ponta) e o que já existe.
    - Performance e custo, só se forem relevantes.
@@ -40,9 +42,8 @@ Use WebSearch e WebFetch quando o seu conhecimento pode estar desatualizado ou i
 
 Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
 
-- `writing-plans`: quebrar o plano em passos pequenos e verificáveis. O arquivo final continua no caminho do passo 4.
-- `ui-ux-pro-max`: quando o plano tem interface, escolher estilo, cor, tipografia e regras de UX. O design system do projeto, se existir, vem antes.
-- `ponytail`: cortar do plano o que ninguém pediu.
+- `stripe-best-practices`, `stripe-implementation-planner`: para planos com o Stripe (pagamentos, assinaturas, webhooks, chaves). No `stripe tools plan`, mande só a descrição do negócio.
+- `ai-seo`, `seo-audit`, `schema`: para planos de SEO, busca por IA (AEO e GEO) e dados estruturados. Não rode as ferramentas `npx` nem use os serviços pagos que elas sugerem.
 
 ## Regras do claude-stack (valem sempre)
 

@@ -18,6 +18,8 @@ description: "Code review do diff atual (ou de um branch) procurando bugs que pa
    - **Correção:** lógica invertida, off-by-one, null/undefined, erro engolido, estado compartilhado, condição de corrida, transação faltando.
    - **Segurança:** SQL/comando/path injection, XSS, segredos no código ou em logs, autorização faltando, dados pessoais expostos.
    - **Contratos:** mudança de API, schema ou formato sem migração; compatibilidade com dados antigos.
+   - **Listas sem paginação:** lista sem paginação no servidor (limite fixo, "mostrar mais" só no
+     cliente, consulta sem limit/offset). Gravidade alta.
    - **Testes:** comportamento novo sem teste; teste enfraquecido, pulado ou com timeout aumentado (aponte cada um pelo nome).
    - **Simplicidade:** código duplicado ou superconstruído. É só sugestão e nunca bloqueia.
 3. **Verifique cada achado** antes de reportar: aponte o arquivo:linha, o cenário concreto que quebra e por quê. Descarte o que não conseguir sustentar.
@@ -28,12 +30,7 @@ Uma lista ordenada por gravidade (crítico, alto, médio, baixo). Para cada item
 
 Depois pergunte: "Corrijo os itens óbvios agora?" Só altere código com um sim. Rode os testes locais depois de cada correção.
 
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- `requesting-code-review` e `receiving-code-review`: pedir uma revisão a um subagente e tratar o que voltar com rigor, sem concordar por educação.
-- `ponytail-review`: achar código que não precisava existir, duplicação e abstração sem uso.
+**Dentro de um desenvolvimento já autorizado** (`dev-auto inicio` ativo ou Fase 2 do `/criar`): corrija críticos, altos e médios óbvios sem perguntar e siga para a próxima etapa. Push, deploy e ações externas continuam exigindo pedido explícito.
 
 ## Regras do claude-stack (valem sempre)
 

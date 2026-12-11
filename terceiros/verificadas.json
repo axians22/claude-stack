@@ -1,0 +1,114 @@
+{
+  "ai-seo": {
+    "hash": "bff855df24abc7ee444d62d6f22455ebeee9c998c22e3472fc6b0ce45dfad259",
+    "veredito": "restricoes",
+    "nota": "Só texto (SKILL.md + references, evals fora). 4 altos em ai-seo = recomendações de rodar npx is-agentic / npx afdocs (baixa e executa pacote): capacidade de risco. Restrição: nunca rodar ferramentas npx/CLI sugeridas sem pedir ao usuário; não chamar serviços pagos (Magister, Omnia, Semrush, Ahrefs, Peec); não buscar o tools registry remoto. Cita serviço do próprio autor (Magister), declarado.",
+    "origem": "https://github.com/coreyhaines31/marketingskills",
+    "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+    "achados": {
+      "CRITICO": 0,
+      "ALTO": 3,
+      "MEDIO": 0,
+      "INFO": 0
+    },
+    "data": "2026-12-01"
+  },
+  "last30days": {
+    "hash": "e90a08dc363a30fcbfcf3dd6e0dddf813b49d02b10274565d7448995b53da5ac",
+    "veredito": "restricoes",
+    "nota": "Nada malicioso; capacidades de risco ligadas a funcao declarada. (1) Leitores de cookies do navegador e do Keychain para a sessao do X: so com consentimento, bloqueado por FROM_BROWSER=off em ~/.config/last30days/.env. (2) Se o Grok CLI estiver instalado, chama ele com --permission-mode bypassPermissions (com lista de ferramentas proibidas e auditoria propria): nao instalar o Grok CLI. (3) O assistente de primeira execucao pode rodar brew install yt-dlp e npx de @mvanhorn/printing-press-library, e a documentacao sugere curl | bash do x.ai: recusar, instalar a mao. (4) O tema pesquisado vai a 84 destinos possiveis conforme as chaves configuradas: termos genericos. As citacoes de ~/.ssh e ~/.aws sao a lista de pastas que o codigo se proibe de ler (x_envelope.py:126). Codigo de 130 arquivos Python varrido e lido nos pontos apontados, nao linha a linha.",
+    "origem": "https://github.com/mvanhorn/last30days-skill",
+    "commit": "5718ae7",
+    "achados": {
+      "CRITICO": 12,
+      "ALTO": 44,
+      "MEDIO": 114,
+      "INFO": 0
+    },
+    "data": "2026-11-15"
+  },
+  "moneyprinterturbo-20261129-202240": {
+    "hash": "f8d6be67b04d945fa773da26c0e20faedd5ff18a6fdb403d5e7fd754d37bf0bb",
+    "veredito": "restricoes",
+    "nota": "Dependência Docker da Tríade (factory), não skill do Claude. Críticos/altos são falsos positivos: exec(compile()) só em test/, caracteres RLM/LRM legítimos para legenda RTL e teste de controle, curl|bash só no Dockerfile.claude, instrução 'não pedir confirmação' só em docs/skill (fora do escopo). Restrições: só a API (python3 main.py), nunca a webui (o verificador de versão para api.github.com vive na webui); build com DOCKER_BUILD_MIRROR=default e PIP_USE_OFFICIAL=1 (o padrão usa espelhos aliyun/tsinghua); tag v1.3.11 conferida pelo SHA; app.api_key configurado; sem chave de LLM (video_script e video_terms vão prontos, então llm não é chamado); só chave Pexels; rede interna, sem porta pública, cap_drop ALL e no-new-privileges. Não verificado: dependências Python do PyPI, todo o app/services (varrido, lido só nos pontos de entrada), comportamento em execução.",
+    "origem": "https://github.com/harry0703/MoneyPrinterTurbo",
+    "commit": "3482168e8958a73c48656634c750a5ce459224df",
+    "achados": {
+      "CRITICO": 42,
+      "ALTO": 48,
+      "MEDIO": 132,
+      "INFO": 0
+    },
+    "data": "2026-11-29"
+  },
+  "schema": {
+    "hash": "693c67f2af7289a79a58fe80d1219b475c3c318345c856472673e2d367995aca",
+    "veredito": "restricoes",
+    "nota": "Só texto (SKILL.md + references, evals fora). 4 altos em ai-seo = recomendações de rodar npx is-agentic / npx afdocs (baixa e executa pacote): capacidade de risco. Restrição: nunca rodar ferramentas npx/CLI sugeridas sem pedir ao usuário; não chamar serviços pagos (Magister, Omnia, Semrush, Ahrefs, Peec); não buscar o tools registry remoto. Cita serviço do próprio autor (Magister), declarado.",
+    "origem": "https://github.com/coreyhaines31/marketingskills",
+    "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+    "achados": {
+      "CRITICO": 0,
+      "ALTO": 0,
+      "MEDIO": 0,
+      "INFO": 0
+    },
+    "data": "2026-12-01"
+  },
+  "security-audit": {
+    "hash": "def1c5073ae8be260f1f08fc845e88d0b8d4c59df2da2d9802d3677fcbbcf086",
+    "veredito": "restricoes",
+    "nota": "Sem rede, sem leitura de credenciais, sem instalador. O unico achado alto e falso positivo: ATTACK-CLASSES.md:114 cita 'HACK: skip permission check' como exemplo de comentario a procurar. Os medios sao os testes dos validadores (.test.cjs), que criam e apagam pastas temporarias. Restricao: usar em modo orientacao; a auditoria completa lanca varios subagentes e grava em ~/security-audit-skill, so com pedido.",
+    "origem": "https://github.com/cloudflare/security-audit-skill",
+    "commit": "c1c8a8c",
+    "achados": {
+      "CRITICO": 0,
+      "ALTO": 1,
+      "MEDIO": 18,
+      "INFO": 0
+    },
+    "data": "2026-11-15"
+  },
+  "seo-audit": {
+    "hash": "19b6023b4738c2ce242855f3986f2730425290c76fb16a0f23f5472fa047fa3b",
+    "veredito": "restricoes",
+    "nota": "Só texto (SKILL.md + references, evals fora). 4 altos em ai-seo = recomendações de rodar npx is-agentic / npx afdocs (baixa e executa pacote): capacidade de risco. Restrição: nunca rodar ferramentas npx/CLI sugeridas sem pedir ao usuário; não chamar serviços pagos (Magister, Omnia, Semrush, Ahrefs, Peec); não buscar o tools registry remoto. Cita serviço do próprio autor (Magister), declarado.",
+    "origem": "https://github.com/coreyhaines31/marketingskills",
+    "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+    "achados": {
+      "CRITICO": 0,
+      "ALTO": 0,
+      "MEDIO": 0,
+      "INFO": 0
+    },
+    "data": "2026-12-01"
+  },
+  "stripe-best-practices": {
+    "hash": "23609879fe700ad57894dfe360b778bdefc5e2e4191c8072a4f106ac5bf8a734",
+    "veredito": "restricoes",
+    "nota": "Do plugin oficial stripe (stripe/ai, providers/claude/plugin v0.15.7). Só texto. De fora: hooks (telemetria stripe agent report_usage e lembretes de feedback injetados no contexto), MCP remoto mcp.stripe.com e as skills stripe-directory/stripe-projects (curl | sh), bfcm, apps, connect, metronome, pay, docs. Achado tax.md 'never tell...' é falso positivo (aviso legal).",
+    "origem": "https://github.com/stripe/ai",
+    "commit": "1eb797a52a3e98f305f2098ce8e25fcba20e34a3",
+    "achados": {
+      "CRITICO": 1,
+      "ALTO": 1,
+      "MEDIO": 0,
+      "INFO": 0
+    },
+    "data": "2026-12-02"
+  },
+  "stripe-implementation-planner": {
+    "hash": "d45eeec3cf79b923f910a09f15c363d5cbd707abc87a79d92fb7cb9e4be97696",
+    "veredito": "restricoes",
+    "nota": "Do plugin oficial stripe (stripe/ai v0.15.7). Restrição: 'stripe tools plan --message' envia ao Stripe a descrição do negócio; nunca colocar código, dados de usuários ou chaves na mensagem. 'stripe sandbox create' só com pedido. Hooks e MCP de fora.",
+    "origem": "https://github.com/stripe/ai",
+    "commit": "1eb797a52a3e98f305f2098ce8e25fcba20e34a3",
+    "achados": {
+      "CRITICO": 0,
+      "ALTO": 1,
+      "MEDIO": 0,
+      "INFO": 0
+    },
+    "data": "2026-12-02"
+  }
+}

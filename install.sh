@@ -2,7 +2,8 @@
 # Instalador do claude-stack. Tudo local: não baixa nada e não usa sudo.
 #
 #   ./install.sh               liga as skills em ~/.claude/skills (symlinks), as próprias e as de terceiros
-#                              (terceiros/skills), e os agentes de terceiros em ~/.claude/agents
+#                              (terceiros/skills), e os agentes de terceiros em ~/.claude/agents. Uma skill de
+#                              terceiros só é ligada depois de aprovada pelo /verificar-skill (bin/verificar-skill)
 #   ./install.sh --hooks       + registra os hooks em ~/.claude/settings.json (com backup)
 #   ./install.sh --cron        + agenda a verificação semanal do gstack no crontab
 #   ./install.sh --cacar-bugs <projeto> ["<cron>"]   agenda o /cacar-bugs nesse projeto (padrão: dias úteis, 9h a 21h, de 3 em 3 h)
@@ -41,6 +42,13 @@ ligar_skills() {
       fi
       if [ -L "$alvo" ] && [[ "$(readlink "$alvo")" != "$LINK/$grupo/"* ]]; then
         echo "  pulei /$nome: $alvo aponta para outro lugar"; continue
+      fi
+      # Skill de terceiros só é ligada com a verificação de segurança aprovada para o conteúdo atual.
+      if [ "$grupo" = "terceiros/skills" ]; then
+        if ! estado="$(python3 -I "$RAIZ/bin/verificar-skill" conferir "${dir%/}" 2>/dev/null)"; then
+          [ -L "$alvo" ] && rm "$alvo"
+          echo "  NÃO liguei /$nome: ${estado:-não verificada}. Rode /verificar-skill nela."; continue
+        fi
       fi
       ln -sfn "$LINK/$grupo/$nome" "$alvo"
       echo "  /$nome"
@@ -83,8 +91,10 @@ NOVOS = {
                    {"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
     "PostToolUse": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
     "PostToolUseFailure": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
-    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
-    "Stop": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3},
+                                    {"type": "command", "command": cmd("continuar.py"), "timeout": 5}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3},
+                        {"type": "command", "command": cmd("continuar.py"), "timeout": 5}]}],
     "SubagentStart": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
     "SubagentStop": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
     "Notification": [{"hooks": [{"type": "command", "command": cmd("registrador.py"), "timeout": 3}]}],
@@ -161,7 +171,8 @@ status() {
   [ -L "$LINK" ] && echo "Link: $LINK -> $(readlink "$LINK")" || echo "Link: não instalado"
   echo "Skills:"; for d in "$RAIZ"/skills/*/; do n="$(basename "$d")"; [ -L "$SKILLS/$n" ] && echo "  /$n ok" || echo "  /$n -"; done
   echo "Skills de terceiros:"; for d in "$RAIZ"/terceiros/skills/*/; do [ -d "$d" ] || continue; n="$(basename "$d")"
-    [ -L "$SKILLS/$n" ] && [[ "$(readlink "$SKILLS/$n")" == "$LINK/terceiros/skills/"* ]] && echo "  /$n ok" || echo "  /$n -"; done
+    v="$(python3 -I "$RAIZ/bin/verificar-skill" conferir "${d%/}" 2>/dev/null || true)"
+    [ -L "$SKILLS/$n" ] && [[ "$(readlink "$SKILLS/$n")" == "$LINK/terceiros/skills/"* ]] && echo "  /$n ok, $v" || echo "  /$n -, $v"; done
   for d in "$RAIZ"/terceiros/desligadas/*/; do [ -d "$d" ] && echo "  /$(basename "$d") desligada"; done
   echo "Agentes de terceiros:"; for a in "$RAIZ"/terceiros/agents/*.md; do [ -f "$a" ] || continue; n="$(basename "$a")"
     [ -L "$AGENTES/$n" ] && echo "  ${n%.md} ok" || echo "  ${n%.md} -"; done
@@ -195,5 +206,5 @@ case "${1:-}" in
     cacar_bugs remover-todos
     [ -L "$LINK" ] && rm "$LINK"
     echo "Feito. A pasta $RAIZ e os dados em .estado/ continuam; apague à mão se quiser." ;;
-  *) sed -n '2,11p' "$0"; exit 1 ;;
+  *) sed -n '2,12p' "$0"; exit 1 ;;
 esac

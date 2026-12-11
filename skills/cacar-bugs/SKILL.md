@@ -163,14 +163,6 @@ Termine com 3 a 6 linhas:
 
 Sem nada novo, diga "Nada novo nesta passada" e a área que foi investigada.
 
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- `ponytail-audit` e `ponytail-debt`: no passo 3, auditoria da área da vez e lista dos atalhos marcados com `shortcut:`. Só leitura, como esta skill.
-- `systematic-debugging`: no passo 5, para confirmar um achado.
-- `security-audit`: quando a área da vez toca autenticação, dados pessoais, upload ou integração externa, use o critério de achado dela, em modo de orientação (sem criar pastas e sem executar código do projeto).
-
 ## Regras do claude-stack (valem sempre)
 
 - Tudo roda local. Não use WebFetch, WebSearch nem MCPs externos, e não envie código, diffs ou dados para serviços de terceiros.

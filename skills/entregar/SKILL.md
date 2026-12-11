@@ -10,7 +10,7 @@ description: "Prepara uma entrega: roda testes, revisa o diff, atualiza docs e f
 1. **Estado:** `git status`, branch atual e diff. Se estiver na `main`/`master`, sugira criar um branch antes.
 2. **Testes:** rode a suíte local. Se algo falhar, pare e mostre. Não enfraqueça nem pule testes para passar.
 3. **Revisão rápida** do diff (mesmos critérios do `/revisar`). Bloqueie em itens críticos ou altos.
-4. **Cobertura:** comportamento novo sem teste? Proponha o teste e escreva-o com um sim.
+4. **Cobertura:** comportamento novo sem teste? Proponha o teste e escreva-o com um sim (dentro de um desenvolvimento já autorizado, escreva sem perguntar).
 5. **Docs:** README, CHANGELOG ou docs afetados pela mudança. Atualize o que ficou desatualizado.
 6. **Commit local:**
    - Mensagem no padrão do repositório (veja `git log --oneline -10`).
@@ -21,13 +21,6 @@ description: "Prepara uma entrega: roda testes, revisa o diff, atualiza docs e f
 ## Resumo final
 
 Testes antes e depois, o que foi revisado, o hash do commit e o que ficou pendente.
-
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- `verification-before-completion`: evidência antes de dizer que está pronto.
-- `finishing-a-development-branch`: fechar a branch. Ela oferece push e PR: aqui isso continua só com pedido explícito do usuário.
 
 ## Regras do claude-stack (valem sempre)
 

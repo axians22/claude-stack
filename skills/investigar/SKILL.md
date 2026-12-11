@@ -17,7 +17,7 @@ description: "Debug sistemático de causa raiz. Use quando algo quebrou, há um 
 6. **Corrija** com a menor mudança que ataque a causa. Escreva antes um teste que falha sem a correção.
 7. **Verifique**: o teste novo passa, a suíte local passa e os logs temporários foram removidos.
 
-Se três tentativas de correção falharem, **pare**, resuma o que foi aprendido e peça direção ao usuário. Não fique tentando no escuro.
+Se três tentativas de correção falharem, **pare**, resuma o que foi aprendido e peça direção ao usuário. Não fique tentando no escuro. Dentro de um desenvolvimento já autorizado, registre como pendência e avance no que não depende disso; use `dev-auto bloqueio` só se nada mais puder andar.
 
 ## Pesquisa na internet (permitida nesta skill)
 
@@ -29,12 +29,6 @@ Use WebSearch e WebFetch quando o seu conhecimento pode estar desatualizado ou i
 - **Não baixe nem execute** nada encontrado (scripts, instaladores, `curl | sh`).
 - **Cite as fontes** (URL e data de acesso) no documento da etapa (resumo da causa raiz).
 - Não use MCPs externos para pesquisar; só WebSearch e WebFetch.
-
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- `systematic-debugging`: método de causa raiz, com rastreamento da origem, defesa em camadas e espera por condição em vez de `sleep`.
 
 ## Regras do claude-stack (valem sempre)
 

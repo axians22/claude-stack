@@ -95,7 +95,7 @@ Mantenha `docs/claude-stack/progresso.md` no projeto novo com: etapa atual, etap
    ```
    Ele libera, só neste projeto: edição de arquivos, testes, build, git local, a stack escolhida, HTTP em localhost, instalação a partir do manifesto e `rm -r` dentro do projeto. Push, pacotes novos, sudo e internet continuam pedindo.
    - Se a sessão **não** estiver aberta na pasta do projeto: registre em `progresso.md` que a Fase 1 terminou e peça ao usuário para rodar `cd <path> && claude` e depois `/criar` (a skill continua da etapa 4). Pare aqui.
-   - Se estiver: siga para a Fase 2. Se os pedidos de autorização continuarem, peça para reiniciar a sessão na pasta e rodar `/criar` de novo.
+   - Se estiver: rode `~/.claude/claude-stack/bin/dev-auto inicio "<objetivo>"` e siga para a Fase 2. Se os pedidos de autorização continuarem, peça para reiniciar a sessão na pasta e rodar `/criar` de novo.
 
 ---
 
@@ -112,7 +112,12 @@ A partir daqui, **não pare entre etapas**. Decisões menores: escolha a opção
 
 Na Fase 2, pesquise na internet **só** para entender um erro de dependência ou ferramenta que você não conhece (método do `/investigar`), seguindo as regras da seção "Pesquisa na internet".
 
-**Pare apenas se:** um teste continuar falhando após 3 tentativas de correção, surgir algo que contradiga um ADR ou o design doc (nesse caso, proponha um ADR novo ou uma mudança e espere), ou o usuário pedir. Ao parar, diga a etapa, o motivo e o que precisa dele.
+**A aprovação da Fase 1 vale até o fim.** Ao retomar a Fase 2, rode `~/.claude/claude-stack/bin/dev-auto inicio "<objetivo>"`. Não termine o turno com "posso continuar?", "quer que eu corrija?" ou resumo parcial. Enquanto houver etapa pendente, faça a próxima.
+
+- Teste falhando após 3 tentativas: registre como pendência e avance no que não depende dele.
+- Conflito técnico com um ADR: escolha a solução mais simples, registre um ADR novo e siga.
+- **Pare só** quando nada mais puder avançar sem o usuário (decisão que muda o produto, credencial que falta, pacote fora do plano indispensável) ou quando ele pedir. Rode `~/.claude/claude-stack/bin/dev-auto bloqueio "<motivo>"` e diga a etapa, o motivo e o que precisa dele.
+- Ao concluir a etapa 8, rode `~/.claude/claude-stack/bin/dev-auto fim` e faça o resumo final.
 
 ## 4. Implementação
 
@@ -162,14 +167,6 @@ Use WebSearch e WebFetch quando o seu conhecimento pode estar desatualizado ou i
 - **Não baixe nem execute** nada encontrado (scripts, instaladores, `curl | sh`).
 - **Cite as fontes** (URL e data de acesso) no documento da etapa (design doc, ADR ou plano).
 - Não use MCPs externos para pesquisar; só WebSearch e WebFetch.
-
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- Fase 1: `brainstorming` no design doc; `writing-plans` e `ui-ux-pro-max` no plano.
-- Fase 2: `test-driven-development` (teste antes do código), `executing-plans` ou `subagent-driven-development` (executar o plano passo a passo), `dispatching-parallel-agents`, `using-git-worktrees`, `ponytail` (a menor mudança que resolve), `ui-ux-pro-max` (interface), `cavecrew` (subagentes de resposta curta).
-- QA, segurança, revisão e entrega: as mesmas de `/testar`, `/seguranca`, `/revisar` e `/entregar`. Na segurança, o critério de achado é o da `security-audit` (fronteira de confiança real e resultado concreto), em modo de orientação.
 
 ## Regras do claude-stack (valem sempre)
 

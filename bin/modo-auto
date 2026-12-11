@@ -28,7 +28,7 @@ BASE = [
     "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(grep:*)",
     "Bash(mkdir:*)", "Bash(touch:*)", "Bash(cd:*)", "Bash(pwd:*)", "Bash(echo:*)", "Bash(sleep:*)",
     "Bash(test:*)", "Bash(which:*)", "Bash(kill:*)", "Bash(lsof -i:*)", "Bash(ss -ltnp:*)",
-    "Bash(make:*)", "Bash(rm -r:*)", "Bash(rm -rf:*)", "Bash(rm -f:*)",
+    "Bash(make:*)", "Bash(~/.claude/claude-stack/bin/dev-auto:*)", "Bash(rm -r:*)", "Bash(rm -rf:*)", "Bash(rm -f:*)",
     "Bash(curl -sS http://127.0.0.1:*)", "Bash(curl -sS -i http://127.0.0.1:*)",
     "Bash(curl -sS http://localhost:*)", "Bash(curl -sS -i http://localhost:*)",
 ]
@@ -73,6 +73,16 @@ def ler_json(arq):
             sys.exit(f"ERRO: {arq} não é JSON válido. Corrija antes; nada foi alterado.")
 
 
+def ler_marca(arq):
+    """A marca pode ter sido criada à mão com texto; isso não a invalida."""
+    try:
+        with open(arq, encoding="utf-8") as f:
+            dados = json.load(f)
+        return dados if isinstance(dados, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def gravar_json(arq, dados):
     tmp = arq + ".tmp"
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -92,7 +102,7 @@ def ligar(projeto, stacks):
     dados = ler_json(settings)
     perm = dados.setdefault("permissions", {})
     allow = perm.setdefault("allow", [])
-    anterior = ler_json(marca) if os.path.exists(marca) else {}
+    anterior = ler_marca(marca)
     novas = [r for r in BASE + [r for s in stacks for r in STACKS[s]] if r not in allow]
     allow.extend(novas)
     modo_nosso = anterior.get("modo_nosso", False)
@@ -127,7 +137,7 @@ def desligar(projeto):
     if not os.path.exists(marca):
         print(f"Modo construção já estava desligado em {projeto}")
         return
-    info = ler_json(marca)
+    info = ler_marca(marca)
     dados = ler_json(settings)
     perm = dados.get("permissions", {})
     regras = set(info.get("regras", []))
@@ -149,7 +159,7 @@ def desligar(projeto):
 def status(projeto):
     _, settings, marca = caminhos(projeto)
     if os.path.exists(marca):
-        info = ler_json(marca)
+        info = ler_marca(marca)
         print(f"LIGADO desde {info.get('ligado_em')} | stacks: {', '.join(info.get('stacks', [])) or '-'} | "
               f"regras: {len(info.get('regras', []))}")
     else:

@@ -4,84 +4,82 @@ Skills de outros autores, copiadas para cá e ligadas em `~/.claude/skills` pelo
 projetos. As skills próprias do claude-stack ficam em `skills/` e continuam sendo o fluxo principal; estas são apoio.
 
 - `skills/`: ligadas em `~/.claude/skills`.
-- `agents/`: ligados em `~/.claude/agents`.
-- `desligadas/`: copiadas, mas não ligadas. Para ligar uma, mova a pasta para `skills/` e rode `./install.sh`; para
-  desligar, mova para cá e rode de novo, que o instalador tira o link.
+- `desligadas/` (se existir): copiadas, mas não ligadas. Para desligar uma skill, mova a pasta para lá e rode
+  `./install.sh`, que o instalador tira o link.
+
+## Antes de entrar: `/verificar-skill`
+
+Nenhuma skill é copiada para cá sem passar pelo `/verificar-skill`: quarentena, varredura (`bin/verificar-skill scan`),
+leitura, análise com o método da `security-audit` e veredito (`bloquear`, `restricoes` ou `ok`). O veredito fica em
+`verificadas.json`, junto com o hash do conteúdo, e o `install.sh` só liga a skill cujo hash atual está aprovado.
+Mudou um arquivo, a aprovação cai e o instalador tira o link.
 
 ## Regra de convivência
 
-1. **O claude-stack manda.** Quando uma skill daqui disser algo diferente das "Regras do claude-stack" (não enviar
-   código a terceiros, não instalar sem perguntar, sem push sem pedido, commit sem assinatura de IA) ou do `CLAUDE.md`
-   do projeto, valem as regras do claude-stack e do projeto.
-2. **O fluxo é o do claude-stack**: `/ideia`, `/plano`, implementar, `/testar`, `/revisar`, `/seguranca`, `/entregar`.
-   As skills daqui entram dentro de uma etapa, como técnica; não substituem a etapa.
-3. **Artefatos em `docs/claude-stack/`** do projeto, mesmo quando a skill sugerir outro lugar (por exemplo
-   `docs/superpowers/`).
+Quando uma skill daqui disser algo diferente das "Regras do claude-stack" ou do `CLAUDE.md` do projeto, valem as regras
+do claude-stack e do projeto. As skills daqui entram dentro de uma etapa do fluxo, como técnica; não substituem a etapa.
 
 ## Onde cada uma encaixa
 
-| Etapa do claude-stack | Skills de apoio | Para quê |
+| Etapa do claude-stack | Skill de apoio | Para quê |
 |---|---|---|
-| `/ideia` | `brainstorming` | Explorar alternativas antes do design doc |
-| `/plano` | `writing-plans`, `ui-ux-pro-max`, `ponytail` | Quebrar o plano em passos pequenos; decidir estilo, cor, tipografia e UX quando há interface; cortar o que ninguém pediu |
-| Implementar (Fase 2 do `/criar`) | `test-driven-development`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `ponytail`, `ui-ux-pro-max`, `cavecrew` | Teste antes do código; executar o plano passo a passo, sozinho ou com subagentes; isolar o trabalho; a menor mudança que resolve; interface; subagentes de resposta curta |
-| `/investigar` | `systematic-debugging` | Método de causa raiz, com rastreamento e espera por condição |
-| `/testar` | `verification-before-completion` | Só dizer que passou depois de rodar e ver a saída |
-| `/revisar` | `requesting-code-review`, `receiving-code-review`, `ponytail-review` | Pedir e receber revisão com rigor; achar código que não precisava existir |
-| `/seguranca` | **`security-audit`** (a principal), `ponytail-audit` | Auditoria de segurança com reconhecimento, caça guiada por cobertura e verificação independente de cada achado; segunda leitura do repositório |
-| `/cacar-bugs` | `ponytail-audit`, `ponytail-debt`, `security-audit` | Auditoria da área da vez; lista dos atalhos marcados com `shortcut:`; critério de achado de segurança |
-| `/entregar` | `finishing-a-development-branch` | Fechar a branch. O push continua só com pedido explícito |
-| Conversa | `caveman`, `ultracave`, `megacave`, `caveman-compress` | Respostas curtas; comprimir um arquivo de memória |
-| Manutenção do próprio claude-stack | `writing-skills`, `diagnosing-superpowers`, `ponytail-help`, `ponytail-gain` | Escrever e testar skills; entender uma sessão que saiu errada; cartões de ajuda |
+| `/ideia` (e a fase de design do `/criar`) | `last30days` | Ver o que se fala de um tema, produto ou concorrente nos últimos 30 dias antes de fechar o design doc |
+| `/plano` e `/ideia` (marketing, SEO e busca por IA) | `ai-seo`, `seo-audit`, `schema` | Validar planos de AEO e GEO, SEO técnico e dados estruturados. Sem rodar `npx` nem serviços pagos que elas sugerem |
+| `/plano` (pagamentos) e `/seguranca` | `stripe-best-practices`, `stripe-implementation-planner` | Integração com o Stripe: escolha de API, assinaturas, webhooks e chaves. O planner manda ao Stripe só a descrição do negócio |
+| `/verificar-skill` e `/seguranca` | `security-audit` | Método de análise: fronteira de confiança, resultado concreto, cadeia de suprimentos e riscos de agente com ferramentas. Em modo orientação; a auditoria completa só com pedido |
 
 ## Origem
 
-| Conjunto | Versão | Commit | Licença | Repositório |
+| Skill | Versão | Commit | Licença | Repositório |
 |---|---|---|---|---|
-| `ui-ux-pro-max` | 2.15.0 | 6ae86f6 | MIT | github.com/nextlevelbuilder/ui-ux-pro-max-skill |
-| `ponytail` e `ponytail-*` (6) | 5.3.3 | 96608e0 | MIT | github.com/DietrichGebert/ponytail |
-| `last30days` (desligada) | 3.39.0 | f087650 | MIT | github.com/mvanhorn/last30days-skill |
-| `scrapling` (desligada) | 0.5.1 | bb223f2 | BSD-3-Clause | github.com/D4Vinci/Scrapling |
-| `caveman`, `ultracave`, `megacave`, `caveman-compress`, `cavecrew` e os 3 agentes `cavecrew-*` | 4.1.0 | b4ee71d | Apache-2.0 | github.com/JuliusBrussee/caveman |
-| superpowers (14 ligadas, 1 desligada) | 7.0.2 | 22f0b46 | MIT | github.com/obra/superpowers |
+| `last30days` | 3.39.0 | 5718ae7 | MIT | github.com/mvanhorn/last30days-skill |
 | `security-audit` | sem número de versão | c1c8a8c | MIT | github.com/cloudflare/security-audit-skill |
+| `stripe-best-practices` | plugin stripe 0.15.7 | 1eb797a | MIT | github.com/stripe/ai (providers/claude/plugin) |
+| `stripe-implementation-planner` | plugin stripe 0.15.7 | 1eb797a | MIT | github.com/stripe/ai (providers/claude/plugin) |
+| `ai-seo` | 2.12.7 | 2bf95ed | MIT | github.com/coreyhaines31/marketingskills |
+| `seo-audit` | 2.2.10 | 2bf95ed | MIT | github.com/coreyhaines31/marketingskills |
+| `schema` | 2.0.5 | 2bf95ed | MIT | github.com/coreyhaines31/marketingskills |
 
-Copiadas em 2026-11-14, dos repositórios, sem rodar instalador (`npx`, `/plugin`) e sem os hooks dos plugins.
+`last30days` copiada em 2026-11-15, do repositório, sem rodar instalador (`npx`, `/plugin`) e sem hooks.
+`ai-seo`, `seo-audit` e `schema` copiadas em 2026-12-01, do repositório, sem instalador.
+`security-audit` restaurada em 2026-11-15 do histórico do próprio claude-stack, no commit copiado em 2026-11-14.
 
 ## O que foi alterado ou deixado de fora
 
-- **Hooks do ponytail, do caveman e do superpowers: fora.** Rodam a cada sessão ou turno. Sem eles, `/ponytail` e
-  `/caveman` só ligam quando chamados.
-- **`using-superpowers`: desligada.** É o texto que o hook do superpowers injeta em toda sessão: manda chamar uma skill
-  antes de qualquer resposta e fazer `brainstorming` antes de planejar. Global, competiria com o fluxo do claude-stack
-  e com projetos que pedem para não perguntar.
-- **`last30days`: desligada, por risco.** Não foi encontrado nada malicioso, mas são cerca de 83 mil linhas de código
-  que só passaram por varredura, não por leitura. Esse código inclui leitores do banco de cookies do Chrome, do Firefox
-  e do Safari, lê chaves do ambiente, do Keychain e do `pass`, manda o tema pesquisado a vários serviços e o assistente
-  de primeira execução instala pacotes por `npx`. Fica em `desligadas/` até alguém ler o código.
-- **`scrapling`: desligada, a pedido.** A skill é só documentação, mas depende de `pip install "scrapling[all]"`, pacote
-  que não foi auditado, e baixa um navegador. Fica em `desligadas/`.
-- **`caveman-stats`: fora.** Depende do hook.
-- **`security-audit`**: copiada sem alteração.
-- **`ui-ux-pro-max`**: no `SKILL.md`, o caminho do script virou `${CLAUDE_SKILL_DIR}` e `python` virou `python3`; a
-  pasta de testes saiu.
-- **`last30days`**: sem a pasta de mídia (14 MB) e sem os scripts de desenvolvimento que o `.skillignore` dele lista.
-- As skills do superpowers se citam como `superpowers:<nome>`, prefixo que só existe na instalação por plugin. Aqui o
-  nome vale sem o prefixo.
+- `last30days`: só a pasta `skills/last30days` do repositório. Ficaram de fora `assets/` (14 MB de mídia), os oito
+  scripts de desenvolvimento que o `.skillignore` do autor lista, e tudo fora da skill (testes, servidor MCP, plugins de
+  outros hosts). Nenhum arquivo foi editado.
+- `ai-seo`, `seo-audit`, `schema`: só `SKILL.md` e `references/` de cada uma; `evals/` e as outras 47 skills do
+  repositório ficaram de fora. Nenhum arquivo foi editado.
+- Nenhum pacote instalado. `yt-dlp` (YouTube) e as ferramentas que o assistente de primeira execução oferece por `npx`
+  ficam para quando forem pedidas.
+- `~/.config/last30days/.env` foi criado com `FROM_BROWSER=off`, que bloqueia a leitura de cookies do navegador.
 
-## Verificação feita na cópia
+## Verificação
 
-`security-audit`: `SKILL.md` e `README.md` lidos por inteiro; os dois validadores em Node só usam `fs`, `path` e
-`util` (sem rede e sem processos); os 65 testes dela passaram aqui. Os outros 13 textos de método foram varridos.
+Vereditos e notas em `verificadas.json`; relatórios da varredura em `relatorios/skills/` (fora do git).
 
-Leitura de todos os `SKILL.md` e agentes de ui-ux-pro-max, ponytail, last30days, scrapling e caveman, e de
-`using-superpowers`, `diagnosing-superpowers` e do hook do superpowers. Varredura do restante (código Python,
-JavaScript e shell, e os demais textos) por trechos ofuscados, execução dinâmica, leitura de arquivos sensíveis, envio
-do ambiente e destinos de rede. Nada malicioso encontrado. Os pontos de atenção estão em
-[../SEGURANCA.md](../SEGURANCA.md).
+- `last30days`: **restrições**. Nada malicioso. Capacidades de risco: leitores de cookies do navegador (bloqueados
+  por `FROM_BROWSER=off`), chamada do Grok CLI com `bypassPermissions` se ele estiver instalado (não instalar),
+  instalação de `yt-dlp` e de um pacote por `npx` no assistente de primeira execução (recusar), tema enviado aos
+  serviços pesquisados. Código varrido e lido nos pontos apontados, não linha a linha.
+- `ai-seo`, `seo-audit`, `schema`: **restrições**. Só texto, sem código, sem caractere invisível; os três `SKILL.md`
+  lidos inteiros, as referências varridas e filtradas, não lidas inteiras. Capacidade de risco: a `ai-seo` recomenda
+  rodar `npx is-agentic` e `npx afdocs` (baixam e executam pacote): não rodar sem pedido. Citam serviços pagos, um
+  deles do próprio autor (Magister, declarado): não usar.
+- `security-audit`: **restrições**. Sem rede, sem credenciais, sem instalador. Usar em modo orientação; a auditoria
+  completa lança vários subagentes e grava em `~/security-audit-skill`.
+
+- `stripe-best-practices`, `stripe-implementation-planner`: **restrições**. Vêm do plugin oficial do Stripe
+  (o que `stripe agent setup` instalaria), mas só as duas pastas de texto foram copiadas.
+  - **Ficaram de fora:** os hooks (telemetria `stripe agent report_usage` e lembretes, injetados no contexto, para
+    mandar feedback ao Stripe), o MCP remoto `mcp.stripe.com`, as skills `stripe-directory` e `stripe-projects`
+    (`curl | sh`) e as demais.
+  - O planner roda `stripe tools plan --message`, que envia a descrição do negócio ao Stripe.
+
+A verificação vale para o conteúdo aprovado: uma versão nova passa pelo `/verificar-skill` de novo.
 
 ## Atualizar
 
-Não há atualização automática. Para trazer uma versão nova: clone o repositório numa pasta temporária, compare com a
-cópia daqui (`diff -r`), leia o que mudou em scripts e `SKILL.md`, copie, refaça os ajustes da seção acima e atualize a
-tabela de origem. Nunca rode o instalador do repositório de origem.
+Rodar o `/verificar-skill` com a URL do repositório: ele baixa na quarentena, varre e, com veredito favorável, copia
+por cima (com as mesmas exclusões), registra e atualiza a tabela de origem.

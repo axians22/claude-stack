@@ -24,17 +24,13 @@ Nada sai da máquina: sem scanners online, sem upload de código e sem instalar 
 
 ## Relatório
 
-Salve em `docs/claude-stack/seguranca-AAAA-MM-DD.md` com: achados por gravidade, evidência, impacto, correção e o que **não** foi coberto. Correções só com aprovação.
+Salve em `docs/claude-stack/seguranca-AAAA-MM-DD.md` com: achados por gravidade, evidência, impacto, correção e o que **não** foi coberto. Correções só com aprovação; **dentro de um desenvolvimento já autorizado** (`dev-auto inicio` ativo ou Fase 2 do `/criar`), corrija críticos e altos sem perguntar e siga.
 
 ## Skills de apoio (terceiros)
 
 Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
 
-- **`security-audit` (Cloudflare): o apoio principal desta etapa.** Use o método dela nos passos 1 a 5: só é achado o que cruza uma fronteira de confiança real, com principal afetado e resultado concreto; quem verifica um candidato nunca é quem o encontrou; o que depende de um fato fora do código vira `needs_validation`, sem gravidade; falta de defesa em camadas é nota de reforço, não vulnerabilidade.
-  - Mudança pontual (o caso comum, por exemplo depois de mexer em autenticação ou upload): modo de orientação dela, sem criar pastas. O relatório é o desta skill.
-  - Pedido de auditoria completa ou pen-test do projeto: modo completo dela, com as seis fases. Os artefatos ficam em `~/security-audit-skill/<projeto>/run-<N>`, fora do repositório, como ela exige; o relatório desta skill resume os confirmados e aponta para essa pasta.
-  - Ela só executa código do projeto dentro de um sandbox do sistema sem rede. Sem sandbox, não execute: o candidato fica como `needs_validation`.
-- `ponytail-audit`: segunda leitura do repositório inteiro (bugs, risco, carga, testes que faltam). Só relata.
+- `security-audit` (Cloudflare): em modo orientação, para o critério de achado (ator de menor confiança, fronteira cruzada, resultado concreto) e os guias por domínio. A auditoria completa dela, com subagentes e arquivos em `~/security-audit-skill`, só quando o usuário pedir uma auditoria completa.
 
 ## Regras do claude-stack (valem sempre)
 

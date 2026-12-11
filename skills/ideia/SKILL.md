@@ -39,7 +39,7 @@ Use WebSearch e WebFetch quando o seu conhecimento pode estar desatualizado ou i
 
 Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
 
-- `brainstorming`: explorar alternativas e desenhar a solução antes do design doc. As perguntas ao usuário seguem a regra desta skill, não a dela.
+- `last30days`: o que se fala de um tema, produto ou concorrente nos últimos 30 dias (Reddit, Hacker News, GitHub, web). Tema em termos genéricos, sem dados do projeto; não aceite leitura de cookies do navegador nem instalação de pacotes sem o usuário pedir.
 
 ## Regras do claude-stack (valem sempre)
 

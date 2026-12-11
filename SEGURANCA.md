@@ -29,28 +29,47 @@
 
 ## Skills de terceiros
 
-As skills em `terceiros/` não foram escritas para o claude-stack e não seguem todas as regras dele. Foram copiadas dos
-repositórios, lidas e varridas antes (veja `terceiros/README.md`), sem os hooks dos plugins. O que elas fazem fora da
-máquina:
+As skills em `terceiros/` não foram escritas para o claude-stack e não seguem todas as regras dele. Cada uma passa
+pelo `/verificar-skill` antes de entrar:
 
-| Skill | O que sai da máquina | Como evitar |
-|---|---|---|
-| `last30days` (desligada, não ligada em `~/.claude/skills`) | O tema pesquisado vai para Reddit, Hacker News, Polymarket, GitHub e um buscador (DuckDuckGo, Startpage), e para X, ScrapeCreators, OpenAI, xAI, Perplexity e outros se houver chave configurada. Com chave de Gemini, OpenAI, xAI ou OpenRouter, o tema e os trechos encontrados vão a esse provedor para reordenar os resultados | Use termos genéricos. Não configure chaves que não quer usar |
-| `last30days` (desligada) | Lê os cookies de X do navegador só com consentimento. O assistente de primeira execução pode instalar `yt-dlp` e ferramentas por `npx`. Grava relatórios em `~/Documents/Last30Days` e configuração em `~/.config/last30days` | Recuse o acesso ao navegador; `FROM_BROWSER=off` |
-| `scrapling` (desligada) | Acessa as páginas que você mandar raspar; pede `pip install "scrapling[all]"` e baixa um navegador | Instale num ambiente virtual, quando for usar |
-| `brainstorming` | O painel visual opcional sobe um servidor em `127.0.0.1` e carrega um logotipo de `primeradiant.com` com a versão do superpowers | `SUPERPOWERS_DISABLE_TELEMETRY=1` ou `DISABLE_TELEMETRY=1` |
-| `diagnosing-superpowers` | Lê transcrições de sessões e pode abrir uma issue em `obra/superpowers` | Só abre depois de você aprovar o texto |
-| `caveman-compress` | Envia o texto do arquivo ao provedor de modelo (o `claude` da máquina por padrão) e sobrescreve o original, com backup em `~/.local/share/caveman-compress/backups` | Não use em arquivo com segredo |
-| `finishing-a-development-branch` | Oferece `git push` e PR | A regra do claude-stack continua: só com pedido explícito |
-| `security-audit` | Nada. Na auditoria completa grava em `~/security-audit-skill/<projeto>/run-<N>` e lança vários subagentes (gasta uso do plano). Só executa código do projeto dentro de um sandbox sem rede; sem sandbox, não executa | Diga o perfil (`quick`, `standard`, `deep`) ou um teto de agentes ao pedir |
-| `ui-ux-pro-max`, `ponytail*`, `caveman`, `cavecrew` e as demais | Nada | |
+- `bin/verificar-skill baixar` clona na quarentena (`~/.cache/claude-stack/quarentena`), raso, sem submódulos, hooks ou LFS;
+- `bin/verificar-skill scan` varre sem executar nada: injeção de prompt, texto invisível, ofuscação, baixar e executar,
+  credenciais e cookies, envio de dados, persistência, pacotes, comandos destrutivos, symlinks, binários e destinos de rede;
+- o Claude lê as instruções e os pontos apontados e classifica cada achado com o método da `security-audit`;
+- o veredito e o hash do conteúdo vão para `terceiros/verificadas.json`, e o `install.sh` só liga o que está aprovado
+  para o conteúdo atual;
+- o `guarda` pergunta quando um comando escreve em `.claude/skills`, `.claude/agents`, `.claude/plugins` ou
+  `.claude/commands`, ou chama um instalador de skills ou de plugins.
 
-Limites:
-- o `guarda` enxerga o comando, não o que um script faz por dentro: um script de skill abre conexões sem passar
-  pelas perguntas de rede;
-- o `/cacar-bugs` pelo cron não alcança essas skills para escrita nem rede: a lista de permissões do `bin/cacar-bugs`
-  continua a mesma;
-- a verificação valeu para os commits anotados em `terceiros/README.md`. Uma versão nova precisa ser lida de novo.
+Limites: a varredura é por padrões e não prova ausência de problema; o `guarda` não vê escrita feita pelas ferramentas
+Write e Edit; pacotes que uma skill baixa ao rodar não foram verificados; quem dá o veredito é o próprio Claude, e por
+isso a nota de cada aprovação fica no git.
+
+A `ai-seo`, a `seo-audit` e a `schema` são só texto e não acessam nada sozinhas. O risco é o que sugerem: rodar
+`npx is-agentic` ou `npx afdocs` (recusar sem pedido) e usar serviços pagos de monitoramento (não usar).
+
+A `security-audit` não acessa rede nem credenciais; a auditoria completa grava em `~/security-audit-skill` e lança
+vários subagentes. O que a `last30days` faz fora da máquina:
+
+| O que acontece | Como evitar |
+|---|---|
+| O tema pesquisado vai para Reddit, Hacker News, Polymarket, GitHub e um buscador. Com chave configurada, também para X, ScrapeCreators (TikTok, Instagram), OpenAI, xAI, Perplexity, Brave, OpenRouter e outros | Use termos genéricos, sem dados do projeto. Não configure chaves que não quer usar |
+| Lê chaves do ambiente, de `~/.config/last30days/.env` e de `.claude/last30days.env` do projeto | Guarde ali só as chaves dessa skill |
+| Tem leitores do banco de cookies do Firefox, Chrome e Safari, para a sessão de X. Só rodam com consentimento | Já bloqueado: `FROM_BROWSER=off` em `~/.config/last30days/.env`. Recuse se o assistente perguntar |
+| O assistente de primeira execução pode oferecer instalar `yt-dlp` e ferramentas por `npx` | Recuse, ou instale você mesmo depois de olhar o pacote |
+| Se o Grok CLI estiver instalado, a skill o chama com `--permission-mode bypassPermissions` para pesquisar no X | Não instale o Grok CLI |
+| Grava relatórios em `~/Documents/Last30Days` e configuração em `~/.config/last30days`. Publicar em `ht-ml.app` só com pedido explícito | `LAST30DAYS_MEMORY_DIR=` vazio desliga os relatórios |
+
+Riscos que sobram: o código da `last30days` é grande (130 arquivos Python) e foi varrido e lido nos pontos apontados,
+não linha a linha.
+
+O que as skills do Stripe (`stripe-best-practices`, `stripe-implementation-planner`) fazem fora da máquina:
+
+| O quê | Como evitar |
+|---|---|
+| `stripe tools plan --message "..."` envia ao Stripe o texto do pedido | Só a descrição do negócio; nunca código, dados de usuários ou chaves |
+| `stripe sandbox create` cria uma conta de teste no Stripe | Só com pedido do usuário |
+| O plugin completo traria hooks de telemetria e de feedback, e o MCP `mcp.stripe.com` | Não instalados; não rodar `stripe agent setup` nem `claude plugin install stripe` |
 
 ## Modo construção
 
@@ -66,6 +85,10 @@ Riscos que sobram:
 - instalar pelo manifesto confia no que está no manifesto. Revise as dependências no plano.
 
 Para desligar: `bin/modo-auto --desligar <projeto>`.
+
+### Desenvolver até o fim
+
+`hooks/continuar.py` impede o Claude de encerrar o turno enquanto a sessão tiver um `dev-auto inicio` aberto em projeto com modo construção. Ele não concede permissão nenhuma. Solta a parada com `dev-auto fim` ou `bloqueio`, quando o usuário pede para parar e quando o Claude para duas vezes seguidas sem usar ferramentas. No modo construção, o `guarda` também deixa de perguntar sobre `rm` na pasta temporária da sessão, `cd` dentro do projeto e `DROP DATABASE` de bancos com `_qa`/`_test` no nome.
 
 ## O hook `guarda`
 

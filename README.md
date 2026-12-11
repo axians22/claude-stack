@@ -15,7 +15,6 @@ cd ~/projects/git-repo/claude-stack
 O instalador:
 - cria o link `~/.claude/claude-stack` para esta pasta;
 - cria um symlink por skill em `~/.claude/skills/` e não sobrescreve uma skill sua com o mesmo nome;
-- faz o mesmo com as skills de terceiros (`terceiros/skills/`) e liga os agentes de terceiros em `~/.claude/agents/`;
 - com `--hooks`, faz backup do `~/.claude/settings.json` e acrescenta os hooks sem mexer nos que já existem;
 - não baixa nada e não usa sudo.
 
@@ -35,31 +34,18 @@ Abra uma sessão nova do Claude Code depois de instalar.
 | `/entregar` | Testes, revisão, docs e commit local sem assinatura de IA; push só com confirmação |
 | `/retro` | Retrospectiva a partir do git local |
 | `/verificar-gstack` | Mostra o que mudou no gstack e sugere o que adaptar, sem executar nada dele |
+| `/verificar-skill` | Verificação de segurança de uma skill, plugin, agente ou MCP de terceiros antes de instalar: quarentena, varredura, leitura e veredito. Roda sempre que for instalar uma |
 | `/cacar-bugs` | Uma varredura atrás de bugs: verificações, revisão do que mudou, uma área a fundo e o app em localhost. Só registra em `docs/claude-stack/bugs/`, sem mexer no código. Feita para repetir (veja abaixo) |
 
 Os artefatos (design docs, planos, relatórios) ficam em `docs/claude-stack/` do projeto em que você estiver.
 
 ## Skills de terceiros
 
-Além das skills acima, o instalador liga em todos os projetos as skills de outros autores guardadas em `terceiros/`:
-security-audit (Cloudflare), ui-ux-pro-max, ponytail, caveman e superpowers. Elas são apoio: o fluxo e as regras continuam os
-do claude-stack, e cada skill daqui diz, na seção "Skills de apoio", quais delas ajudam naquela etapa.
-
-| Etapa | Skills de apoio |
-|---|---|
-| `/ideia` | `brainstorming` |
-| `/plano` | `writing-plans`, `ui-ux-pro-max`, `ponytail` |
-| Implementar | `test-driven-development`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `ponytail`, `ui-ux-pro-max`, `cavecrew` |
-| `/investigar` | `systematic-debugging` |
-| `/testar` | `verification-before-completion` |
-| `/revisar` | `requesting-code-review`, `receiving-code-review`, `ponytail-review` |
-| `/seguranca` | **`security-audit`** (Cloudflare, a principal), `ponytail-audit` |
-| `/cacar-bugs` | `ponytail-audit`, `ponytail-debt`, `security-audit` |
-| `/entregar` | `finishing-a-development-branch` |
-| Conversa | `caveman`, `ultracave`, `megacave`, `caveman-compress` |
-
-Origem, versão, licença, o que foi alterado e como atualizar: [terceiros/README.md](terceiros/README.md). O que elas
-acessam fora da máquina: [SEGURANCA.md](SEGURANCA.md).
+O instalador também liga, em todos os projetos, as skills de outros autores guardadas em `terceiros/skills/`, mas só
+as aprovadas pelo `/verificar-skill` para o conteúdo atual (`./install.sh --status` mostra o estado de cada uma). Hoje
+há duas: `/last30days`, que pesquisa o que se fala de um tema nos últimos 30 dias e serve de apoio ao `/ideia`, e
+`/security-audit` (Cloudflare), o método de análise do `/verificar-skill` e do `/seguranca`. Origem, versão e o que ficou de fora: [terceiros/README.md](terceiros/README.md). O que ela
+faz fora da máquina: [SEGURANCA.md](SEGURANCA.md).
 
 ## Guia
 
@@ -92,6 +78,15 @@ Vale só para o projeto e para sessões do Claude Code abertas nessa pasta. O `/
 | `npx` de binário já instalado; `rm -r` de caminhos relativos no projeto | `rm -r` fora do projeto, com `..`, `~`, `$` ou em `.git` | |
 
 Como funciona: grava `.claude/settings.local.json` (edição sem pedir + lista de comandos liberados) e `.claude/claude-stack-auto` (avisa o `guarda`), e coloca os dois no `.gitignore`.
+
+## Desenvolver até o fim
+
+Num projeto em modo construção, quando você aprova um desenvolvimento ("pode", "continua", "segue") ou o `/criar` entra na Fase 2, o Claude registra `bin/dev-auto inicio "objetivo"` e não encerra o turno para perguntar. O hook `continuar.py` o devolve ao trabalho até ele rodar:
+
+- `dev-auto fim`: terminou;
+- `dev-auto bloqueio "motivo"`: só você pode resolver e nada mais pode avançar.
+
+Para interromper, aperte Esc ou escreva "para". Vale só para a sessão que iniciou; outras sessões no mesmo projeto não são afetadas. Não libera nenhuma permissão: push, deploy e ações externas continuam exigindo pedido seu.
 
 ## Painel ao vivo
 
@@ -147,6 +142,7 @@ O código do gstack nunca é executado. Um lembrete aparece no início das sess�
 
 ```bash
 python3 -I tests/test_guarda.py
+python3 -I tests/test_verificar_skill.py
 ```
 
 Veja [SEGURANCA.md](SEGURANCA.md) para o modelo de segurança e o que o claude-stack **não** protege.

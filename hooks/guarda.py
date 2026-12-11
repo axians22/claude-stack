@@ -4,7 +4,8 @@
 Lê a chamada de ferramenta do Claude Code (JSON no stdin) e decide:
   - deny: comandos catastróficos (rm -rf /, mkfs, dd em disco, force-push na main,
           commit com assinatura de IA).
-  - ask:  qualquer conexão de rede, push/PR/merge, instalação de pacotes e
+  - ask:  qualquer conexão de rede, push/PR/merge, instalação de pacotes,
+          instalação de skill, agente ou plugin por fora do /verificar-skill e
           comandos destrutivos comuns.
   - nada: segue o fluxo normal de permissões do Claude Code.
 
@@ -58,6 +59,15 @@ REDE = [
     (r"\bdocker\s+(pull|push|login|run)\b", "docker com registry"),
     (r"\bngrok\b|\bcloudflared\b|\blocaltunnel\b", "túnel público"),
     (r"(fetch|axios|requests\.(get|post)|urllib|http\.client)[^\n]*https?://", "código chamando URL externa"),
+]
+
+# Instalar skill, agente ou plugin por fora do /verificar-skill.
+PASTA_SKILL = r"\.claude/(skills|agents|plugins|commands)\b"
+SKILL = [
+    (r"\b(cp|mv|ln|rsync|install|unzip|tar|git\s+clone|ditto)\b[^\n;&|]*" + PASTA_SKILL, "escreve na pasta de skills do Claude"),
+    (r"(>>?|\btee\b)\s*\S*" + PASTA_SKILL, "escreve na pasta de skills do Claude"),
+    (r"\b(npx|bunx|pnpm\s+dlx)\s+(-\S+\s+)*(skills|claude-skills|add-skill|openskills)\b", "instalador de skills"),
+    (r"\bclaude\s+(plugin|plugins|mcp)\s+(install|add|marketplace)\b|/plugin\s+(install|marketplace)\b", "instala plugin ou servidor MCP"),
 ]
 
 DESTRUTIVO = [
@@ -141,9 +151,36 @@ def npx_local(cmd, raiz):
     return bool(nomes)
 
 
+def cds_no_projeto(cmd, raiz):
+    """Todo cd do comando fica dentro do projeto."""
+    alvos = re.findall(r"\b(?:cd|pushd)\s+([^\s;&|]+)", cmd)
+    if len(alvos) != len(re.findall(r"\b(?:cd|pushd)\b", cmd)):
+        return False  # cd sem destino vai para a home
+    for a in alvos:
+        a = a.strip("'\"")
+        if "$" in a or "`" in a or a.startswith("~") or ".." in a.split("/"):
+            return False
+        if a.startswith("/") and not (a == raiz or a.startswith(raiz + os.sep)):
+            return False
+    return True
+
+
+def na_pasta_temporaria(alvo):
+    """Dentro da pasta temporária de sessão do Claude Code neste usuário."""
+    base = f"/tmp/claude-{os.getuid()}/"
+    return alvo.startswith(base) and len(alvo) > len(base) and ".." not in alvo.split("/") and "$" not in alvo
+
+
+def sql_so_de_teste(cmd):
+    """Todo comando SQL destrutivo é DROP DATABASE de um banco de QA ou teste."""
+    todos = re.findall(r"(?i)\b(?:drop\s+(?:table|database|schema)|truncate\s+table)\b", cmd)
+    teste = re.findall(r"(?i)\bdrop\s+database\s+(?:if\s+exists\s+)?[\"']?\w*(?:_qa|_test|qa_|test_)\w*", cmd)
+    return bool(todos) and len(todos) == len(teste)
+
+
 def rm_seguro(cmd, raiz, cwd):
     """rm -r só de caminhos relativos dentro do projeto."""
-    if re.search(r"\b(cd|pushd)\b", cmd):
+    if not cds_no_projeto(cmd, raiz):
         return False
     base = os.path.realpath(cwd or raiz)
     if not (base == raiz or base.startswith(raiz + os.sep)):
@@ -158,6 +195,8 @@ def rm_seguro(cmd, raiz, cwd):
         return False
     for a in alvos_todos:
         a = a.strip("'\"")
+        if na_pasta_temporaria(a):
+            continue
         if (not a or a.startswith(("/", "~", "-")) or "$" in a or "`" in a or ".." in a.split("/")
                 or a in (".", "./", "*", "./*") or a.split("/")[0] in (".git", ".claude")):
             return False
@@ -175,6 +214,8 @@ def relaxar(motivo_tipo, motivo, cmd, raiz, cwd):
             return npx_local(cmd, raiz)
         return False
     if motivo_tipo == "destrutivo":
+        if motivo == "SQL destrutivo":
+            return sql_so_de_teste(cmd)
         return motivo == "rm recursivo/forçado" and rm_seguro(cmd, raiz, cwd)
     return False
 
@@ -190,6 +231,10 @@ def decidir(tool, entrada, cwd=None):
     for padrao, motivo in DENY:
         if re.search(padrao, cmd):
             return ("deny", f"Bloqueado: {motivo}")
+    for padrao, motivo in SKILL:
+        if re.search(padrao, cmd):
+            return ("ask", f"Instalação de skill: {motivo}. Antes de instalar, rode /verificar-skill "
+                           "(quarentena, varredura e veredito); skill de terceiros entra por terceiros/ e install.sh")
     raiz = raiz_auto(cwd)
     if os.environ.get("CLAUDE_STACK_REDE") != "livre":
         for padrao, motivo in REDE:

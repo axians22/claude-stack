@@ -16,17 +16,11 @@ Só alvos locais: `localhost`, `127.0.0.1` ou comandos do próprio projeto. Se o
    - CLI: rode com entradas válidas, inválidas e vazias.
    - Jobs e scripts: rode com dados de teste numa cópia, nunca nos dados reais.
 4. **Para cada bug**: passos de reprodução, esperado, obtido e evidência (saída do comando).
-5. Pergunte se deve corrigir. Com um sim: escreva um teste que falha, corrija, rode de novo e mostre a evidência.
+5. Pergunte se deve corrigir. Com um sim: escreva um teste que falha, corrija, rode de novo e mostre a evidência. **Dentro de um desenvolvimento já autorizado** (`dev-auto inicio` ativo ou Fase 2 do `/criar`), corrija sem perguntar e siga.
 
 ## Relatório
 
 Salve em `docs/claude-stack/qa-AAAA-MM-DD.md`: o que foi testado, o que passou, os bugs encontrados e o que não deu para testar (e por quê).
-
-## Skills de apoio (terceiros)
-
-Use só quando ajudar e se estiver instalada. É técnica dentro desta etapa: as regras abaixo e o `CLAUDE.md` do projeto vencem o que a skill de apoio disser, e os artefatos continuam em `docs/claude-stack/`.
-
-- `verification-before-completion`: só dizer que passou depois de rodar o comando e ler a saída.
 
 ## Regras do claude-stack (valem sempre)
 
